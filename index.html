@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Min-Heap Ustuvor To-Do — Interaktiv Laboratoriya</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #101726;
+      --panel-2: #172136;
+      --border: #25334f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.4rem 1rem 3rem;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--accent-2);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-sky { background: #0284c7; }
+    .btn-green { background: #059669; }
+    .btn-amber { background: #d97706; }
+    .btn-ghost {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .btn-sm {
+      padding: 0.36rem 0.6rem;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .card-top h2 { font-size: 1.04rem; }
+
+    .badge {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.28rem;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    /* Step-by-Step Banner */
+    .step-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .step-text {
+      font-size: 0.86rem;
+      color: #fde68a;
+      line-height: 1.4;
+    }
+
+    /* Inspector Box */
+    .inspector {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      font-size: 0.82rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .insp-cell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+    }
+
+    .insp-cell span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .insp-cell strong {
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    /* Tree & Array */
+    .tree-canvas {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 265px;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .array-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .arr-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      min-width: 92px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .arr-box.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Task List */
+    .task-ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .task-li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 9px;
+      padding: 0.72rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .task-li.p-1 { border-left-color: var(--crit); }
+    .task-li.p-2 { border-left-color: var(--warn); }
+    .task-li.p-3 { border-left-color: var(--ok); }
+
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+    }
+    .pill-1 { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .pill-2 { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .pill-3 { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .pill-4 { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+    /* Quiz */
+    .quiz-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .quiz-q {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 560px) {
+      .quiz-opts { grid-template-columns: 1fr; }
+    }
+
+    .quiz-feedback {
+      font-size: 0.82rem;
+      color: var(--accent);
+      min-height: 1.2rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Min-Heap Ustuvor To-Do — Interaktiv Laboratoriya</h1>
+        <p>Qadam-baqadam animatsiya, indeks formulalari inspektori, Aging simulyatori va mini-viktorina</p>
+      </div>
+      <div class="btn-row">
+        <button id="agingBtn" class="btn btn-amber btn-sm">Aging: Past vazifalarni ko'tarish</button>
+        <button id="sampleBtn" class="btn btn-ghost btn-sm">Namuna daraxt yuklash</button>
+        <button id="resetBtn" class="btn btn-danger btn-sm">Tozalash</button>
+      </div>
+    </header>
+
+    <!-- Qadam-baqadam (Step-by-Step) rejim paneli -->
+    <div id="stepBanner" class="step-banner" style="display:none;">
+      <div id="stepDescription" class="step-text"></div>
+      <div class="btn-row">
+        <button id="nextStepBtn" class="btn btn-sky btn-sm">Keyingi qadam →</button>
+        <button id="finishStepBtn" class="btn btn-green btn-sm">Tez yakunlash</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Chap ustun: Vazifa qo'shish, Peek/Pop + Viktorina -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-top">
+            <h2>Vazifa qo'shish</h2>
+            <label style="margin:0;display:flex;align-items:center;gap:0.35rem;cursor:pointer;color:var(--text);">
+              <input type="checkbox" id="stepModeCheck" style="width:auto;" checked />
+              Qadam-baqadam ko'rsatish
+            </label>
+          </div>
+          <form id="addForm" class="stack" style="gap:0.7rem;">
+            <div>
+              <label for="tTitle">Vazifa nomi</label>
+              <input type="text" id="tTitle" placeholder="Masalan: Xavfsizlik yamoqlarini o'rnatish" required />
+            </div>
+            <div class="row-2">
+              <div>
+                <label for="tPrio">Muhimlik (1 = eng yuqori)</label>
+                <select id="tPrio">
+                  <option value="1">1 — Kritik</option>
+                  <option value="2">2 — Yuqori</option>
+                  <option value="3" selected>3 — O'rta</option>
+                  <option value="4">4 — Past</option>
+                </select>
+              </div>
+              <div>
+                <label for="tTag">Turkum</label>
+                <select id="tTag">
+                  <option value="Backend">Backend</option>
+                  <option value="O'qish">O'qish</option>
+                  <option value="DevOps">DevOps</option>
+                  <option value="Shaxsiy">Shaxsiy</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-sky">push() — Heap'ga qo'shish</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-top">
+            <h2>Eng muhim vazifa</h2>
+            <span class="badge">peek() O(1) · pop() O(log n)</span>
+          </div>
+          <div id="rootBox" style="font-size:0.95rem;font-weight:600;">Navbat bo'sh</div>
+          <button id="popRootBtn" class="btn btn-green" disabled>pop() — Eng muhimni bajarish</button>
+        </section>
+
+        <section class="card">
+          <div class="card-top">
+            <h2>Mini-Viktorina (Min-Heap)</h2>
+            <span class="badge" id="quizScore">Ball: 0</span>
+          </div>
+          <div class="quiz-box">
+            <div id="quizQuestion" class="quiz-q"></div>
+            <div id="quizOptions" class="quiz-opts"></div>
+            <div id="quizFeedback" class="quiz-feedback"></div>
+            <button id="nextQuizBtn" class="btn btn-ghost btn-sm" style="align-self:flex-start;">Yangi savol</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- O'ng ustun: Indeks inspektori + SVG Daraxt + Massiv + Vazifalar -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-top">
+            <h2>Indeks formulalari inspektori</h2>
+            <span class="badge" id="inspTitle">Tugun tanlanmagan</span>
+          </div>
+          <div class="inspector">
+            <div class="insp-cell">
+              <span>Ota indeksi: (i - 1) // 2</span>
+              <strong id="inspParent">—</strong>
+            </div>
+            <div class="insp-cell">
+              <span>Chap farzand: 2i + 1</span>
+              <strong id="inspLeft">—</strong>
+            </div>
+            <div class="insp-cell">
+              <span>O'ng farzand: 2i + 2</span>
+              <strong id="inspRight">—</strong>
+            </div>
+          </div>
+
+          <div id="treeSvgWrap" class="tree-canvas">
+            <div class="empty">Daraxt bo'sh</div>
+          </div>
+
+          <div class="card-top" style="padding-top:0.3rem;">
+            <h2>Massiv indekslari (bosing va tekshiring)</h2>
+            <span class="badge" id="sizeBadge">0 ta element</span>
+          </div>
+          <div id="arrayWrap" class="array-row">
+            <div class="empty" style="width:100%;">Massiv bo'sh</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-top">
+            <h2>Vazifalar ro'yxati (ustuvorlik tartibida)</h2>
+            <span class="badge">FIFO tenglikda</span>
+          </div>
+          <ul id="taskUl" class="task-ul">
+            <li class="empty">Vazifalar yo'q</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class Heap {
+      constructor() {
+        this.data = [];
+      }
+      size() { return this.data.length; }
+      peek() { return this.data.length ? this.data[0] : null; }
+
+      higher(a, b) {
+        if (a.priority !== b.priority) return a.priority < b.priority;
+        return a.order < b.order;
+      }
+
+      // Qadamlar ro'yxatini (trace) qaytaruvchi push
+      planPush(item) {
+        const steps = [];
+        this.data.push(item);
+        let idx = this.data.length - 1;
+        steps.push(`"${item.title}" (P:${item.priority}) massiv oxiriga [index ${idx}] ga qo'shildi.`);
+
+        while (idx > 0) {
+          const p = Math.floor((idx - 1) / 2);
+          if (this.higher(this.data[idx], this.data[p])) {
+            steps.push(`[${idx}] (P:${this.data[idx].priority}) ota [${p}] (P:${this.data[p].priority}) dan ustun → o'rin almashadi (siftUp).`);
+            [this.data[idx], this.data[p]] = [this.data[p], this.data[idx]];
+            idx = p;
+          } else {
+            steps.push(`[${idx}] (P:${this.data[idx].priority}) ota [${p}] (P:${this.data[p].priority}) dan past/teng → Heap qoidasi buzilmagan, to'xtadi.`);
+            break;
+          }
+        }
+        return steps;
+      }
+
+      // Qadamlar ro'yxatini qaytaruvchi pop
+      planPop() {
+        const steps = [];
+        if (!this.data.length) return { popped: null, steps };
+        const popped = this.data[0];
+
+        if (this.data.length === 1) {
+          this.data.pop();
+          steps.push(`Yagona ildiz "${popped.title}" bajarildi. Heap bo'shadi.`);
+          return { popped, steps };
+        }
+
+        const last = this.data.pop();
+        this.data[0] = last;
+        steps.push(`Eng muhim "${popped.title}" (P:${popped.priority}) olindi. Oxirgi "${last.title}" (P:${last.priority}) ildiz [0] ga qo'yildi.`);
+
+        let idx = 0;
+        const n = this.data.length;
+        while (true) {
+          let smallest = idx;
+          const l = 2 * idx + 1;
+          const r = 2 * idx + 2;
+          if (l < n && this.higher(this.data[l], this.data[smallest])) smallest = l;
+          if (r < n && this.higher(this.data[r], this.data[smallest])) smallest = r;
+
+          if (smallest !== idx) {
+            steps.push(`[${idx}] (P:${this.data[idx].priority}) [${smallest}] (P:${this.data[smallest].priority}) bilan almashdi (siftDown).`);
+            [this.data[idx], this.data[smallest]] = [this.data[smallest], this.data[idx]];
+            idx = smallest;
+          } else {
+            steps.push(`[${idx}] tugun o'z joyida (Heap xossasi tiklandi).`);
+            break;
+          }
+        }
+        return { popped, steps };
+      }
+
+      // Aging: muhimligi 2, 3 yoki 4 bo'lgan vazifalarni 1 pog'ona yuqoriga ko'tarish va qayta heapify qilish
+      applyAging() {
+        let changed = 0;
+        this.data.forEach(item => {
+          if (item.priority > 1) {
+            item.priority -= 1;
+            changed++;
+          }
+        });
+        if (changed > 0) {
+          // Floyd usuli: pastdan yuqoriga siftDown
+          for (let i = Math.floor(this.data.length / 2) - 1; i >= 0; i--) {
+            this._siftDownInstant(i);
+          }
+        }
+        return changed;
+      }
+
+      _siftDownInstant(idx) {
+        const n = this.data.length;
+        while (true) {
+          let smallest = idx;
+          const l = 2 * idx + 1;
+          const r = 2 * idx + 2;
+          if (l < n && this.higher(this.data[l], this.data[smallest])) smallest = l;
+          if (r < n && this.higher(this.data[r], this.data[smallest])) smallest = r;
+          if (smallest !== idx) {
+            [this.data[idx], this.data[smallest]] = [this.data[smallest], this.data[idx]];
+            idx = smallest;
+          } else break;
+        }
+      }
+
+      sortedView() {
+        const copy = new Heap();
+        copy.data = this.data.map(x => ({ ...x }));
+        const out = [];
+        while (copy.size()) out.push(copy.planPop().popped);
+        return out;
+      }
+    }
+
+    const heap = new Heap();
+    let seq = 0;
+    let selectedIdx = 0;
+    let pendingSteps = [];
+    let pendingPopTask = null;
+
+    const pLabels = { 1: '1 — Kritik', 2: '2 — Yuqori', 3: "3 — O'rta", 4: '4 — Past' };
+    const pCol = { 1: '#ef4444', 2: '#f59e0b', 3: '#10b981', 4: '#818cf8' };
+
+    function makeTask(title, priority, tag) {
+      return {
+        id: Math.random().toString(36).slice(2, 8),
+        title: title.trim(),
+        priority: Number(priority),
+        tag,
+        order: ++seq
+      };
+    }
+
+    function runStepQueue(steps, onDone) {
+      const stepMode = document.getElementById('stepModeCheck').checked;
+      if (!stepMode || steps.length <= 1) {
+        if (onDone) onDone();
+        renderAll();
+        return;
+      }
+      pendingSteps = [...steps];
+      const banner = document.getElementById('stepBanner');
+      const desc = document.getElementById('stepDescription');
+      banner.style.display = 'flex';
+      desc.textContent = `Qadam 1/${steps.length}: ${pendingSteps.shift()}`;
+      renderAll();
+
+      document.getElementById('nextStepBtn').onclick = () => {
+        if (pendingSteps.length > 0) {
+          const total = steps.length;
+          const currentNum = total - pendingSteps.length + 1;
+          desc.textContent = `Qadam ${currentNum}/${total}: ${pendingSteps.shift()}`;
+        } else {
+          banner.style.display = 'none';
+          if (onDone) onDone();
+          renderAll();
+        }
+      };
+
+      document.getElementById('finishStepBtn').onclick = () => {
+        pendingSteps = [];
+        banner.style.display = 'none';
+        if (onDone) onDone();
+        renderAll();
+      };
+    }
+
+    function renderInspector() {
+      const n = heap.size();
+      const titleEl = document.getElementById('inspTitle');
+      const pEl = document.getElementById('inspParent');
+      const lEl = document.getElementById('inspLeft');
+      const rEl = document.getElementById('inspRight');
+
+      if (!n) {
+        titleEl.textContent = 'Tugun tanlanmagan';
+        pEl.textContent = lEl.textContent = rEl.textContent = '—';
+        return;
+      }
+
+      if (selectedIdx >= n) selectedIdx = 0;
+      const node = heap.data[selectedIdx];
+      titleEl.textContent = `Index [${selectedIdx}] · P:${node.priority} · ${node.title}`;
+
+      const parentIdx = selectedIdx > 0 ? Math.floor((selectedIdx - 1) / 2) : null;
+      const leftIdx = 2 * selectedIdx + 1 < n ? 2 * selectedIdx + 1 : null;
+      const rightIdx = 2 * selectedIdx + 2 < n ? 2 * selectedIdx + 2 : null;
+
+      pEl.textContent = parentIdx !== null ? `[${parentIdx}] (P:${heap.data[parentIdx].priority})` : "Yo'q (Ildiz)";
+      lEl.textContent = leftIdx !== null ? `[${leftIdx}] (P:${heap.data[leftIdx].priority})` : "Yo'q";
+      rEl.textContent = rightIdx !== null ? `[${rightIdx}] (P:${heap.data[rightIdx].priority})` : "Yo'q";
+    }
+
+    function renderTree() {
+      const wrap = document.getElementById('treeSvgWrap');
+      const n = heap.size();
+      if (!n) {
+        wrap.innerHTML = '<div class="empty">Daraxt bo\'sh</div>';
+        return;
+      }
+
+      const levels = Math.floor(Math.log2(n)) + 1;
+      const gapY = 72;
+      const width = Math.max(520, Math.pow(2, levels - 1) * 76);
+      const height = levels * gapY + 36;
+
+      const pos = i => {
+        const lv = Math.floor(Math.log2(i + 1));
+        const start = Math.pow(2, lv) - 1;
+        const count = Math.pow(2, lv);
+        return {
+          x: ((i - start + 0.5) / count) * width,
+          y: lv * gapY + 32
+        };
+      };
+
+      let edges = '';
+      let verts = '';
+
+      for (let i = 0; i < n; i++) {
+        const a = pos(i);
+        [2 * i + 1, 2 * i + 2].forEach(ch => {
+          if (ch < n) {
+            const b = pos(ch);
+            edges += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#334155" stroke-width="2" />`;
+          }
+        });
+      }
+
+      for (let i = 0; i < n; i++) {
+        const item = heap.data[i];
+        const p = pos(i);
+        const stroke = i === selectedIdx ? '#38bdf8' : (pCol[item.priority] || '#64748b');
+        const label = item.title.length > 10 ? item.title.slice(0, 10) + '…' : item.title;
+
+        verts += `
+          <g transform="translate(${p.x}, ${p.y})" style="cursor:pointer;" onclick="selectNode(${i})">
+            <circle r="21" fill="#101726" stroke="${stroke}" stroke-width="${i === selectedIdx ? 3.2 : 2}" />
+            <text y="-3" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">P:${item.priority}</text>
+            <text y="9" text-anchor="middle" fill="#94a3b8" font-size="9">[${i}]</text>
+            <text y="33" text-anchor="middle" fill="#cbd5e1" font-size="10">${esc(label)}</text>
+          </g>
+        `;
+      }
+
+      wrap.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${edges}${verts}</svg>`;
+    }
+
+    function renderArray() {
+      const wrap = document.getElementById('arrayWrap');
+      document.getElementById('sizeBadge').textContent = `${heap.size()} ta element`;
+      if (!heap.size()) {
+        wrap.innerHTML = '<div class="empty" style="width:100%;">Massiv bo\'sh</div>';
+        return;
+      }
+      wrap.innerHTML = heap.data.map((it, i) => `
+        <div class="arr-box ${i === selectedIdx ? 'selected' : ''}" onclick="selectNode(${i})">
+          <span style="font-size:0.68rem;color:#94a3b8;">idx [${i}]</span>
+          <div><strong>P:${it.priority}</strong> <span style="font-size:0.72rem;color:#94a3b8;">#${it.order}</span></div>
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:105px;">${esc(it.title)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderListAndRoot() {
+      const rootBox = document.getElementById('rootBox');
+      const popBtn = document.getElementById('popRootBtn');
+      const top = heap.peek();
+
+      if (top) {
+        rootBox.textContent = `[${pLabels[top.priority]}] ${top.title} (${top.tag})`;
+        popBtn.disabled = false;
+      } else {
+        rootBox.textContent = 'Navbat bo\'sh';
+        popBtn.disabled = true;
+      }
+
+      const ul = document.getElementById('taskUl');
+      const sorted = heap.sortedView();
+      if (!sorted.length) {
+        ul.innerHTML = '<li class="empty">Vazifalar yo\'q</li>';
+        return;
+      }
+
+      ul.innerHTML = sorted.map((t, i) => `
+        <li class="task-li p-${t.priority}">
+          <div>
+            <strong>${i + 1}. ${esc(t.title)}</strong>
+            <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.15rem;">Turkum: ${esc(t.tag)} · FIFO #${t.order}</div>
+          </div>
+          <span class="pill pill-${t.priority}">${pLabels[t.priority]}</span>
+        </li>
+      `).join('');
+    }
+
+    window.selectNode = function(idx) {
+      selectedIdx = idx;
+      renderInspector();
+      renderTree();
+      renderArray();
+    };
+
+    function renderAll() {
+      renderInspector();
+      renderTree();
+      renderArray();
+      renderListAndRoot();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Events
+    document.getElementById('addForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const titleEl = document.getElementById('tTitle');
+      const prioEl = document.getElementById('tPrio');
+      const tagEl = document.getElementById('tTag');
+      if (!titleEl.value.trim()) return;
+
+      const task = makeTask(titleEl.value, prioEl.value, tagEl.value);
+      const steps = heap.planPush(task);
+      titleEl.value = '';
+      runStepQueue(steps);
+    });
+
+    document.getElementById('popRootBtn').addEventListener('click', () => {
+      const { popped, steps } = heap.planPop();
+      if (!popped) return;
+      pendingPopTask = popped;
+      runStepQueue(steps, () => {
+        pendingPopTask = null;
+      });
+    });
+
+    document.getElementById('agingBtn').addEventListener('click', () => {
+      const count = heap.applyAging();
+      alert(count ? `${count} ta vazifaning muhimligi 1 pog'ona oshirildi va Heap qayta tartiblandi!` : "Ko'tariladigan vazifa yo'q.");
+      renderAll();
+    });
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      heap.data = [];
+      seq = 0;
+      const demo = [
+        ["Server o'chishini tekshirish", 1, "DevOps"],
+        ["SQL indeks qo'shish", 2, "Backend"],
+        ["Graf algoritmlarini o'qish", 3, "O'qish"],
+        ["API autentifikatsiya", 1, "Backend"],
+        ["Keshni tozalash", 2, "DevOps"],
+        ["Kitob o'qish", 4, "Shaxsiy"]
+      ];
+      demo.forEach(([t, p, g]) => {
+        heap.data.push(makeTask(t, p, g));
+        heap._siftDownInstant(0);
+      });
+      // To'g'ri heap hosil qilish
+      for (let i = Math.floor(heap.data.length / 2) - 1; i >= 0; i--) {
+        heap._siftDownInstant(i);
+      }
+      selectedIdx = 0;
+      renderAll();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      heap.data = [];
+      seq = 0;
+      selectedIdx = 0;
+      document.getElementById('stepBanner').style.display = 'none';
+      renderAll();
+    });
+
+    // Mini-Viktorina mantiqi
+    const questions = [
+      {
+        q: "Min-Heap massivida index = 2 bo'lgan tugunning chap farzandi qaysi indeksda joylashgan?",
+        opts: ["Index 3", "Index 4", "Index 5", "Index 6"],
+        ans: 2,
+        exp: "Formula: 2 * i + 1 → 2 * 2 + 1 = 5."
+      },
+      {
+        q: "Min-Heap'da eng muhim (eng kichik raqamli) vazifa qayerda turadi?",
+        opts: ["Oxirgi bargda", "Ildizda (Index 0)", "Eng chuqur chapda", "O'rtada"],
+        ans: 1,
+        exp: "Min-Heap invariantiga ko'ra ildiz (0-indeks) har doim eng ustuvor elementdir."
+      },
+      {
+        q: "Yangi vazifa qo'shilganda (push) uyum xossasini tiklash uchun qaysi amal ishlaydi?",
+        opts: ["siftDown", "siftUp", "bubbleSort", "binarySearch"],
+        ans: 1,
+        exp: "Yangi element oxirga qo'shilib, ota tugun bilan solishtirib yuqoriga ko'tariladi (siftUp)."
+      },
+      {
+        q: "Index = 5 bo'lgan tugunning ota tugun indeksi qancha?",
+        opts: ["Index 1", "Index 2", "Index 3", "Index 4"],
+        ans: 1,
+        exp: "Formula: Math.floor((5 - 1) / 2) = 2."
+      }
+    ];
+
+    let qIdx = 0;
+    let score = 0;
+
+    function renderQuiz() {
+      const item = questions[qIdx];
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizFeedback').textContent = '';
+      const optsDiv = document.getElementById('quizOptions');
+      optsDiv.innerHTML = '';
+
+      item.opts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-ghost btn-sm';
+        btn.textContent = optText;
+        btn.onclick = () => {
+          const fb = document.getElementById('quizFeedback');
+          if (i === item.ans) {
+            score += 10;
+            document.getElementById('quizScore').textContent = `Ball: ${score}`;
+            fb.style.color = '#34d399';
+            fb.textContent = `To'g'ri! ${item.exp}`;
+          } else {
+            fb.style.color = '#fca5a5';
+            fb.textContent = `Noto'g'ri. ${item.exp}`;
+          }
+        };
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    document.getElementById('nextQuizBtn').addEventListener('click', () => {
+      qIdx = (qIdx + 1) % questions.length;
+      renderQuiz();
+    });
+
+    // Boshlang'ich holat
+    document.getElementById('sampleBtn').click();
+    renderQuiz();
+  </script>
+</body>
+</html>
